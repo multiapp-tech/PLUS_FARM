@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="theme-color" content="#0C1A17">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>+Farm | A sua farmácia, mais perto de si</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#inicio"><b>+</b>Farm</a>
+  <button class="burger" aria-label="Abrir menu" aria-expanded="false">☰</button>
+  <nav class="menu">
+    <a href="#inicio">Início</a><a href="#farmacias">Farmácias</a><a href="#medicamentos">Medicamentos</a>
+    <a href="#como">Como funciona</a><a href="#sobre">Sobre nós</a>
+    <button class="btn ghost" data-modal="entrar">Entrar</button>
+    <button class="btn" data-modal="conta">Criar conta</button>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" class="hero">
+    <div>
+      <h1>Encontre a sua farmácia. Cuide melhor da sua saúde.</h1>
+      <p>Descubra farmácias próximas de si, compare preços de medicamentos e receba os seus produtos onde estiver.</p>
+      <form id="heroForm" class="search">
+        <label>Medicamento<input id="heroMed" placeholder="Ex.: Paracetamol"></label>
+        <label>Localização<input id="heroLoc" placeholder="Município ou bairro"></label>
+        <button class="btn">Pesquisar</button>
+      </form>
+      <ul class="trust"><li>Preços lado a lado</li><li>Entrega ao domicílio</li><li>Dados de demonstração</li></ul>
+    </div>
+    <svg class="art" viewBox="0 0 400 360" role="img" aria-label="Percurso de uma entrega da farmácia até casa">
+      <rect x="20" y="20" width="360" height="320" rx="40" fill="#0C1A17" stroke="#1F7A58"/>
+      <path class="route" d="M90 100 H250 V220 H310 V270"/>
+      <g transform="translate(55 65)"><rect width="70" height="70" rx="18" fill="#123D30" stroke="#1F7A58"/><path d="M28 15h14v13h13v14H42v13H28V42H15V28h13z" fill="#3FD598"/></g>
+      <g transform="translate(275 245)"><rect width="70" height="70" rx="18" fill="#123D30" stroke="#1F7A58"/><path d="M15 36 35 18l20 18v18H15z" fill="#3FD598"/></g>
+      <circle class="courier" r="11" fill="#3FD598"><animateMotion dur="5s" repeatCount="indefinite" path="M90 100 H250 V220 H310 V270"/></circle>
+      <text x="50" y="290" fill="#fff">A caminho de casa</text>
+    </svg>
+  </section>
+
+  <section id="resultados" hidden aria-label="Resultados da pesquisa">
+    <div id="rMap"></div>
+    <aside id="info" hidden aria-live="polite"></aside>
+    <button id="rClose" class="locate" aria-label="Voltar à página inicial">←</button>
+    <div id="sheet" data-size="0">
+      <button id="handle" aria-label="Expandir ou recolher o painel"></button>
+      <a class="logo" href="#inicio"><b>+</b>Farm</a>
+      <form id="pSearch"><input id="pTerm" type="search" placeholder="Medicamento, farmácia ou local" aria-label="Medicamento, farmácia ou local"><button class="btn">Pesquisar</button></form>
+      <select id="cat" aria-label="Categoria"></select>
+      <h2 id="rTitle"></h2>
+      <div id="filters" class="chips">
+        <button data-sort="near">Mais próxima</button><button data-sort="price">Menor preço</button><button data-sort="stock">Maior disponibilidade</button>
+        <button data-flag="known">Com quantidade indicada</button><button data-flag="open">Abertas</button><button data-flag="delivery">Entrega disponível</button>
+      </div>
+      <div id="rBody">
+        <div id="rNames" class="chips"></div>
+        <div id="rList"></div>
+        <div id="rExtra">
+          <p id="rCount" aria-live="polite"></p><p id="rWhere" aria-live="polite"></p>
+          <button id="rGps" class="btn ghost">Usar o meu GPS</button>
+          <label>Distância máxima<select id="radius"><option value="2">2 km</option><option value="5">5 km</option><option value="10" selected>10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="99999">Qualquer</option></select></label>
+          <details id="manual"><summary>Indicar localização manualmente</summary>
+            <div class="rbar"><label>Província<select id="prov"></select></label><label>Município<select id="mun"></select></label><label>Bairro<select id="bairro"></select></label><button id="useManual" class="btn">Aplicar</button></div>
+          </details>
+          <p>Farmácias, preços e stocks fictícios, para demonstração.</p>
+        </div>
+      </div>
+      <div id="rActions"></div>
+    </div>
+  </section>
+
+  <section id="farmacias">
+    <h2>Farmácias próximas de si</h2>
+    <p>Farmácias fictícias, apenas para exemplo. Distâncias em linha recta.</p>
+    <div class="filters">
+      <button id="gps" class="btn">Usar a minha localização</button>
+      <input id="area" placeholder="Município ou bairro" aria-label="Município ou bairro">
+      <label class="check"><input id="openOnly" type="checkbox"> Só abertas</label>
+    </div>
+    <p id="status" class="status" aria-live="polite">Distâncias a partir do centro de Luanda.</p>
+    <div id="map"></div>
+    <h3>Farmácias em destaque</h3>
+    <div id="pharmacies" class="grid"></div>
+  </section>
+
+  <section id="medicamentos" class="tint">
+    <h2>Compare preços de medicamentos</h2>
+    <p>Preços e stock inventados para demonstração. Consulte sempre um farmacêutico.</p>
+    <div class="filters"><input id="med" type="search" placeholder="Pesquisar medicamento" aria-label="Pesquisar medicamento"><div id="cats" class="chips"></div></div>
+    <p id="medStatus" class="status" aria-live="polite"></p>
+    <div id="meds" class="grid"></div>
+  </section>
+
+  <section id="como">
+    <h2>Como funciona?</h2>
+    <ol class="steps">
+      <li><i>🔎</i><h3>Encontre</h3><p>Pesquise medicamentos ou farmácias próximas.</p></li>
+      <li><i>⚖️</i><h3>Compare</h3><p>Consulte preços e disponibilidade.</p></li>
+      <li><i>🛵</i><h3>Receba</h3><p>Solicite a entrega ou contacte a farmácia.</p></li>
+    </ol>
+  </section>
+
+  <section class="band">
+    <h2>A sua farmácia, agora mais perto de si.</h2>
+    <p>Receba os seus produtos em casa, através de entregadores das farmácias ou da própria plataforma.</p>
+    <button class="btn" data-modal="entregas">Descobrir entregas</button>
+  </section>
+
+  <section class="owners">
+    <div><h2>A sua farmácia merece estar online.</h2><p>Junte-se à +Farm, aumente a visibilidade da sua farmácia, apresente os seus produtos e alcance novos clientes.</p></div>
+    <button class="btn" data-modal="farmacia">Registar farmácia</button>
+  </section>
+</main>
+
+<footer id="sobre">
+  <div><a class="logo" href="#inicio"><b>+</b>Farm</a><p>Marketplace que liga farmácias, clientes e entregadores. A começar em Luanda.</p></div>
+  <div><h3>Navegação</h3><a href="#farmacias">Farmácias</a><a href="#medicamentos">Medicamentos</a><a href="#como">Como funciona</a></div>
+  <div><h3>Contactos (exemplo)</h3><p>ola@exemplo.com<br>+244 900 000 000<br>Luanda, Angola</p></div>
+  <div><h3>Redes sociais</h3><button data-modal="social">Facebook</button><button data-modal="social">Instagram</button><button data-modal="social">LinkedIn</button></div>
+  <div class="legal"><button data-modal="termos">Termos e condições</button><button data-modal="privacidade">Política de privacidade</button><span>© <span id="year"></span> +Farm. Todos os direitos reservados.</span></div>
+</footer>
+
+<dialog id="dialog">
+  <h3 id="dTitle"></h3><p id="dText"></p>
+  <form id="dForm"></form>
+  <button class="btn ghost" id="dClose">Fechar</button>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
