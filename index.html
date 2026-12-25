@@ -2,6 +2,11 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
+  <script>
+    // Sem sessão guardada, abre logo o login (o auth.js confirma a sessão depois)
+    if (!Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)) && !location.hash.includes("access_token") && !location.search.includes("recuperar"))
+      location.replace("login.html");
+  </script>
   <meta name="theme-color" content="#0C1A17">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>+Farm | A sua farmácia, mais perto de si</title>
@@ -9,6 +14,8 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css" rel="stylesheet">
   <link href="style.css" rel="stylesheet">
+  <!-- A página fica invisível até a sessão ser confirmada (ver auth.js) -->
+  <style id="gate">html{visibility:hidden;background:#0C1A17}</style>
 </head>
 <body>
 <header class="nav">
@@ -136,6 +143,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<!-- Supabase: biblioteca oficial v2, depois a ligação, e só então a aplicação -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script src="script.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>
