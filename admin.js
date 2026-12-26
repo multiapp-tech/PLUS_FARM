@@ -13,9 +13,10 @@ async function load() {
       <p>${esc(f.endereco)}, ${esc(f.bairro)}, ${esc(f.municipio)}<br>${esc(f.telefone)} · ${f.latitude}, ${f.longitude}</p>
       <p>Documentos: ${docs.join(" · ") || "nenhum"}</p>
       <div class="row"><button class="btn" data-id="${f.id}" data-state="aprovada">Aprovar</button>
-      <button class="btn ghost" data-id="${f.id}" data-state="rejeitada">Rejeitar</button></div></div>`;
+      <button class="btn ghost" data-id="${f.id}" data-state="rejeitada">Rejeitar</button></div><h3>Validação de Farmácias</h3><div data-val="${f.id}"></div></div>`;
   }));
   $("#content").innerHTML = cards.join("");
+  document.querySelectorAll("[data-val]").forEach(showValidation);
 }
 
 $("#content").onclick = async (e) => {
@@ -27,4 +28,4 @@ $("#content").onclick = async (e) => {
   load();
 };
 
-sessionUser().then((u) => (u.tipo === "admin" ? load() : say("Esta página é só para administradores.")));
+sessionUser().then((u) => (u.tipo === "admin" ? (showConfig(), load()) : say("Esta página é só para administradores.")));
