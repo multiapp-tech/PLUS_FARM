@@ -2,7 +2,7 @@
 const $ = (s) => document.querySelector(s);
 const say = (text) => ($("#message").textContent = text);
 const views = {}; // cada módulo regista a sua secção: views.id = função
-const SECTIONS = { dashboard: "Dashboard", farmacias: "Farmácias", documentos: "Documentos", utilizadores: "Utilizadores",
+const SECTIONS = { dashboard: "Dashboard", clientes: "Clientes", farmacias: "Farmácias", documentos: "Documentos", utilizadores: "Utilizadores",
   encomendas: "Encomendas", pagamentos: "Pagamentos", entregadores: "Entregadores", notificacoes: "Notificações",
   historico: "Histórico de actividades", configuracoes: "Configurações" };
 

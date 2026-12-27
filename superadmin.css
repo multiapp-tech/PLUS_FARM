@@ -18,3 +18,19 @@
   #toggle{display:none}
   .sa main{padding:2rem}
 }
+
+/* Listas, detalhes e documentos */
+.filters-bar{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-bottom:1rem}
+.table{overflow-x:auto;background:#0C1A17;border:1px solid var(--line);border-radius:16px;margin-bottom:.8rem}
+.table table{width:100%;border-collapse:collapse;font-size:.88rem}
+.table th,.table td{padding:.7rem;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.table th{color:var(--mint)}
+button:disabled{opacity:.4;cursor:default}
+.sa-dialog{width:min(96vw,800px);max-height:92vh;overflow:auto}
+.sa-dialog dl{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:.35rem .8rem;margin:1rem 0;overflow-wrap:anywhere}
+.sa-dialog dt{color:var(--muted)}
+.sa-dialog iframe{width:100%;height:65vh;border:0;background:#fff;border-radius:12px}
+.zoom{overflow:auto;max-height:65vh;cursor:zoom-in}
+.zoom img{width:100%}
+.zoom.big{cursor:zoom-out}
+.zoom.big img{width:250%}
