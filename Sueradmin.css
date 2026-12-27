@@ -1,0 +1,20 @@
+/* Painel Superadmin (as cores vêm de style.css) */
+.sa{background:#123D30}
+.sa aside{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;padding:1rem;background:#0C1A17;border-bottom:1px solid var(--line)}
+.sa nav{display:none;width:100%;gap:.3rem}
+.sa nav.open{display:grid}
+.sa nav a,.sa nav button{display:block;padding:.65rem .9rem;border-radius:12px;background:none;border:0;text-align:left;transition:.25s}
+.sa nav a:hover,.sa nav button:hover{color:var(--mint)}
+.sa nav a.on{background:#1F7A58}
+.sa main{padding:1.2rem;min-width:0}
+.sa h1{font-size:1.7rem}
+.stats,.charts{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:1rem}
+.charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.stats b{font:700 1.8rem Sora,sans-serif;color:var(--mint)}
+@media(min-width:900px){
+  .sa{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  .sa aside{flex-direction:column;justify-content:flex-start;align-items:stretch;border-right:1px solid var(--line)}
+  .sa nav{display:grid}
+  #toggle{display:none}
+  .sa main{padding:2rem}
+}
