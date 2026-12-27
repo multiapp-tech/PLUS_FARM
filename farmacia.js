@@ -11,23 +11,64 @@ function registerForm() {
     <button type="button" class="btn ghost" id="gps">◎ Usar a localização actual (esteja na farmácia)</button>
     ${field("Latitude", "latitude", 'type="number" step="any"')}${field("Longitude", "longitude", 'type="number" step="any"')}
     <label class="check"><input type="checkbox" name="faz_entrega" style="width:auto"> Fazemos entregas</label>
+    <p>Documentos (PDF, JPG ou PNG, até 5 MB). Também pode enviá-los depois.</p>
+    <label>Autorização de funcionamento (ARMED)<input type="file" name="alvara" accept=".pdf,.jpg,.jpeg,.png"></label>
+    <label>NIF da empresa<input type="file" name="nif" accept=".pdf,.jpg,.jpeg,.png"></label>
     <button class="btn">Registar farmácia</button></form>`;
   const form = $("#reg");
   $("#gps").onclick = () => !navigator.geolocation ? say("O navegador não suporta GPS. Escreva as coordenadas.") : navigator.geolocation.getCurrentPosition(({ coords }) => {
     form.latitude.value = coords.latitude.toFixed(6);
     form.longitude.value = coords.longitude.toFixed(6);
   }, () => say("Não foi possível obter o GPS. Escreva as coordenadas."));
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const button = e.submitter;
-    const values = Object.fromEntries(new FormData(form));
-    if (+values.abre >= +values.fecha) return say("A hora de fecho tem de ser depois da abertura.");
-    button.disabled = true;
-    values.faz_entrega = form.faz_entrega.checked;
-    const { error } = await supabaseClient.from("farmacias").insert(values);
-    if (error) { button.disabled = false; return say("Não foi possível registar: " + error.message); }
-    load();
+  form.onsubmit = register;
+}
+
+const DOCS = { alvara: "Autorização de funcionamento", nif: "NIF da empresa" };
+async function register(e) {
+  e.preventDefault();
+  const form = e.target, button = form.querySelector("button:not([type=button])");
+  if (button.disabled) return; // evita registos duplicados
+  const values = Object.fromEntries(new FormData(form));
+  const files = Object.keys(DOCS).map((code) => ({ code, file: form.elements[code].files[0] })).filter((d) => d.file);
+  Object.keys(DOCS).forEach((code) => delete values[code]);
+  values.faz_entrega = form.faz_entrega.checked;
+  if (+values.abre >= +values.fecha) return say("A hora de fecho tem de ser depois da abertura.");
+  const big = files.find((d) => d.file.size > 5 * 1024 * 1024);
+  if (big) return say(`${DOCS[big.code]}: o ficheiro tem mais de 5 MB.`);
+
+  let id, step = "Registo da farmácia";
+  const run = async (request, ms) => {
+    const { data, error } = await within(request, ms);
+    if (error) throw error;
+    return data;
   };
+  button.disabled = true;
+  button.textContent = "A registar…";
+  try {
+    say("A guardar os dados da farmácia…");
+    ({ id } = await run(supabaseClient.from("farmacias").insert(values).select("id").single()));
+    step = "Associação à sua conta";
+    const members = await run(supabaseClient.from("farmacia_membros").select("farmacia_id").eq("farmacia_id", id));
+    if (!members.length) throw new Error("a ligação em farmacia_membros não foi criada");
+    for (const { code, file } of files) {
+      step = "Envio de " + DOCS[code];
+      say(step + "…");
+      const path = `${id}/${code}-${Date.now()}.${file.name.split(".").pop().toLowerCase()}`; // pasta = id da farmácia
+      await run(supabaseClient.storage.from("documentos").upload(path, file), 60000);
+      step = "Registo de " + DOCS[code];
+      await run(supabaseClient.from("documentos_farmacia").insert({ farmacia_id: id, codigo: code, tipo: DOCS[code], caminho: path }));
+    }
+    await load();
+    say("Farmácia registada com sucesso. Estado: a aguardar aprovação.");
+  } catch (error) {
+    const message = `${step} falhou: ${error.message}`;
+    if (!id) return say(message);
+    await load(); // a farmácia já existe: não repetir o registo
+    say(`A farmácia foi registada (pendente), mas ${message}. Envie o documento em baixo.`);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Registar farmácia";
+  }
 }
 
 // ---- Produtos, preços e stock ----
@@ -77,8 +118,8 @@ const fail = (error) => {
   say("Não foi possível carregar: " + (error?.message || "erro desconhecido"));
   $("#content").innerHTML = '<button class="btn" onclick="location.reload()">Tentar novamente</button>';
 };
-const within = (request) => Promise.race([request,
-  new Promise((_, reject) => setTimeout(() => reject(new Error("o servidor não respondeu em 15 segundos")), 15000))]);
+const within = (request, ms = 15000) => Promise.race([request,
+  new Promise((_, reject) => setTimeout(() => reject(new Error("o servidor não respondeu a tempo")), ms))]);
 
 async function load() {
   const { data, error } = await within(supabaseClient.from("farmacias")
