@@ -8,7 +8,12 @@ views.dashboard = async () => {
   say("Actualizado às " + new Date().toLocaleTimeString("pt-PT"));
   const names = ["Utilizadores", "Farmácias", "Encomendas", "Actividade"];
   $("#content").innerHTML = `<div class="stats">${Object.entries(data.totais).map(([label, value]) =>
-    `<div class="card"><span>${label}</span><b>${value === null ? "Sem dados" : Number(value).toLocaleString("pt-PT")}</b></div>`).join("")}</div>
+    {
+    // cada cartão abre a respectiva lista
+    const to = [["Farmácias", "farmacias"], ["Clientes", "clientes"], ["Utilizadores", "utilizadores"], ["Documentos", "documentos"], ["Entregadores", "entregadores"]].find(([k]) => label.startsWith(k));
+    const inside = `<span>${label}${to ? " →" : ""}</span><b>${value === null ? "Sem dados" : Number(value).toLocaleString("pt-PT")}</b>`;
+    return to ? `<a class="card" href="#${to[1]}">${inside}</a>` : `<div class="card">${inside}</div>`;
+  }).join("")}</div>
     <button class="btn" id="refresh">Actualizar</button>
     <div class="charts">${names.map((n, i) => `<div class="card"><h3>${n} por mês</h3><canvas id="c${i}"></canvas></div>`).join("")}</div>`;
   $("#refresh").onclick = views.dashboard;

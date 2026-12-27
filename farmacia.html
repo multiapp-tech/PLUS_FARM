@@ -23,16 +23,8 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="supabase.js"></script>
-<script src="sa-botao.js?v=1" defer></script>
 <script src="painel.js?v=3"></script>
 <script src="documentos.js?v=6"></script>
-<script src="farmacia.js?v=7"></script>
-<script>
-  // Mesmo que um ficheiro falte, a página nunca fica presa em "A carregar…"
-  setTimeout(() => {
-    const m = document.querySelector("#message");
-    if (m.textContent === "A carregar…") m.textContent = "A página não carregou por completo. Verifique se farmacia.js, documentos.js e painel.js existem (nomes em minúsculas) e recarregue.";
-  }, 20000);
-</script>
+<script src="farmacia.js?v=6"></script>
 </body>
 </html>

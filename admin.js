@@ -28,4 +28,4 @@ $("#content").onclick = async (e) => {
   load();
 };
 
-sessionUser().then(async () => ((await supabaseClient.rpc("is_admin")).data === true ? (showConfig(), load()) : location.replace("index.html")));
+sessionUser().then((u) => (u.tipo === "admin" ? (showConfig(), load()) : say("Esta página é só para administradores.")));
